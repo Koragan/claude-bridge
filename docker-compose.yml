@@ -1,0 +1,44 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy
+    container_name: claude-bridge-ntfy
+    command: serve
+    environment:
+      - NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
+      - NTFY_AUTH_DEFAULT_ACCESS=deny-all
+      - NTFY_BEHIND_PROXY=true
+    volumes:
+      # :z relabels the mount for SELinux-enforcing hosts (Fedora/RHEL/etc)
+      # -- harmless no-op everywhere else.
+      - ./data/ntfy:/var/lib/ntfy:z
+    restart: unless-stopped
+    # Only exposed on the host loopback by default -- put your own
+    # reverse proxy/tunnel in front of this if your phone needs to
+    # reach it from outside your LAN. See README.
+    ports:
+      - "127.0.0.1:8091:80"
+
+  brain:
+    build: .
+    container_name: claude-bridge-brain
+    depends_on:
+      - ntfy
+    environment:
+      # Set this to whatever hostname your reverse proxy/tunnel puts in
+      # front of port 8000, e.g. https://mcp.example.com -- no path suffix.
+      - CLAUDE_BRIDGE_PUBLIC_URL=${CLAUDE_BRIDGE_PUBLIC_URL:-http://localhost:8000}
+      - PORT=8000
+      - STATUS_PORT=8092
+      - CLAUDE_BRIDGE_DB_PATH=/data/queue.db
+      - CLAUDE_BRIDGE_SOCK_PATH=/data/agent.sock
+      - CLAUDE_BRIDGE_AUDIT_LOG=/data/audit.log
+      - CLAUDE_BRIDGE_HEARTBEAT_PATH=/data/agent_heartbeat
+      - CLAUDE_BRIDGE_OAUTH_CONFIG_PATH=/data/oauth_config.json
+      - CLAUDE_BRIDGE_NTFY_CREDS_PATH=/data/ntfy_creds.json
+      - CLAUDE_BRIDGE_NTFY_HEALTH_URL=http://ntfy/v1/health
+    volumes:
+      - ./data:/data:z
+    ports:
+      - "${CLAUDE_BRIDGE_PORT:-8000}:8000"
+      - "${CLAUDE_BRIDGE_STATUS_PORT:-8092}:8092"
+    restart: unless-stopped
