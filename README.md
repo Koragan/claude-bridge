@@ -15,6 +15,8 @@ This is **not** a toy. It gives an AI agent the ability to run real
 commands as root on your machine, once you approve it. Read the
 [Security model](#security-model) section before you deploy this anywhere.
 
+![claude-bridge status dashboard](docs/dashboard.png)
+
 ## Quickstart
 
 ```bash
