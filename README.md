@@ -17,6 +17,10 @@ commands as root on your machine, once you approve it. Read the
 
 ![claude-bridge status dashboard](docs/dashboard.png)
 
+> Unofficial, community project. Not affiliated with or endorsed by
+> Anthropic. "Claude" and "MCP" are used here only to describe
+> compatibility.
+
 ## Quickstart
 
 ```bash
